@@ -12,8 +12,11 @@
   },
   "packages": [
     {
-      "kind": "local",
-      "path": "../../../YJCocoa",
+      "kind": "remote",
+      "repository": "https://github.com/937447974/YJCocoa.git",
+      "version": {
+        "revision": "26.12.23",
+      },
     },
   ],
   "files": [

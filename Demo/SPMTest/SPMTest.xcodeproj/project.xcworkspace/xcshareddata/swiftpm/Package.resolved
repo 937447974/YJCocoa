@@ -1,0 +1,15 @@
+{
+  "originHash" : "26ab78a662b60dccc6903848712763820b13a447a9bed45c0da2749568d00ea7",
+  "pins" : [
+    {
+      "identity" : "yjcocoa",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/937447974/YJCocoa.git",
+      "state" : {
+        "branch" : "26.12.23",
+        "revision" : "37c53333f8a87a153d221c8ccc949a2d7d73bb1a"
+      }
+    }
+  ],
+  "version" : 3
+}
