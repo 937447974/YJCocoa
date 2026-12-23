@@ -14,6 +14,7 @@ let package = Package(
     products: [
         .library(
             name: "YJCocoa",
+            type: .static,
             targets: ["YJCocoa"]
         )
     ],
@@ -24,28 +25,34 @@ let package = Package(
             path: "YJCocoa/Classes",
             exclude: ["System/OC"]
         ),
-        // Objective-C 底层系统封装
+        // Objective-C 源码（含底层系统 C 封装）
+        // 命名为 YJCocoaObjC 而非 YJCocoaOC，避免与 SPMHeaders 中的 YJCocoaOC.h 同名，
+        // 否则 SwiftPM 会将其作为 umbrella header 导致其余头文件不进入模块
+        // SwiftPM 的 Clang target 只将 publicHeadersPath 根目录加入头文件搜索路径，
+        // 通过 SPMHeaders 下的扁平符号链接使跨目录的 #import "xxx.h" 可解析
         .target(
-            name: "YJCocoaSystemOC",
+            name: "YJCocoaObjC",
             dependencies: ["YJCocoaSwift"],
-            path: "YJCocoa/Classes/System/OC",
-            publicHeadersPath: "."
-        ),
-        // Objective-C Cocoa 框架封装
-        // 头文件通过 SPMHeaders 下的扁平符号链接暴露，使跨目录的 #import "xxx.h" 可解析
-        .target(
-            name: "YJCocoaOC",
-            dependencies: ["YJCocoaSwift", "YJCocoaSystemOC"],
-            path: "YJCocoa/Cocoa",
-            publicHeadersPath: "SPMHeaders"
+            path: "YJCocoa",
+            exclude: [
+                "Assets",
+                "YJCocoa.swift",
+                "Classes/AppFrameworks",
+                "Classes/DeveloperTools",
+                "Classes/System/Dispatch",
+                "Classes/System/Pthread",
+                "Classes/System/Security"
+            ],
+            publicHeadersPath: "Cocoa/SPMHeaders"
         ),
         // Swift/Objective-C 统一入口，对外只暴露 YJCocoa 这一个模块；其余 target 均为内部拆分
         .target(
             name: "YJCocoa",
-            dependencies: ["YJCocoaSwift", "YJCocoaOC", "YJCocoaSystemOC"],
+            dependencies: ["YJCocoaSwift", "YJCocoaObjC"],
             path: "YJCocoa",
             exclude: ["Assets", "Classes", "Cocoa"],
             sources: ["YJCocoa.swift"]
         )
-    ]
+    ],
+    swiftLanguageVersions: [.v5]
 )
