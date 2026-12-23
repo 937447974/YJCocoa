@@ -11,17 +11,34 @@
 
 import UIKit
 
+@objc
 public extension UIWindow {
-    
     /// 当前 UIWindow
     static var current: UIWindow? {
-        let frontToBackWindows = UIApplication.shared.windows.reversed()
-        for window in frontToBackWindows {
-            if window.isKeyWindow, window.windowLevel == .normal, window.screen == UIScreen.main, !window.isHidden && window.alpha > 0 {
+        let windows = UIApplication.shared.windows.reversed().filter({ $0.windowLevel == .normal })
+        if windows.isEmpty {
+            YJLog.logBlock(YJLogLevel.error, "不合理调用 UIWindow.current")
+            return nil
+        }
+        if windows.count == 1 {
+            return windows.first
+        }
+        for window in windows {
+            if window.isKeyWindow, window.screen == UIScreen.main, !window.isHidden && window.alpha > 0 {
                 return window
             }
         }
-        return nil
+        return windows.first
     }
-    
 }
+
+@objc
+public extension UIWindowScene {
+    // 当前 UIWindowScene
+    static var current: UIWindowScene? {
+        let connectedScenes = UIApplication.shared.connectedScenes
+        return connectedScenes.filter({ $0.activationState == .foregroundActive })
+            .first as? UIWindowScene
+    }
+}
+

@@ -29,11 +29,12 @@ open class YJUITableCellObject: NSObject {
     /// cell 的缓存高度
     public var height: CGFloat?
     /// UITableViewCell对应的类
-    public private(set) var cellClass: AnyClass
+    public private(set) var cellClass: AnyClass!
     /// UITableViewCell.reuseIdentifier，默认类名
     public var reuseIdentifier = ""
     
     public init(cellClass: AnyClass) {
+        super.init()
         self.cellClass = cellClass
         self.reuseIdentifier = NSStringFromClass(cellClass)
     }

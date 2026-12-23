@@ -14,6 +14,15 @@
 #import <YJCocoa/YJCocoa-Swift.h>
 
 #pragma mark - main queue
+void dispatch_safe_main(dispatch_block_t block) {
+    dispatch_queue_main_t queue = dispatch_get_main_queue();
+    if (dispatch_queue_get_label(DISPATCH_CURRENT_QUEUE_LABEL) == dispatch_queue_get_label(queue)) {
+        block();
+    } else {
+        dispatch_async(queue, block);
+    }
+}
+
 void dispatch_sync_main(dispatch_block_t block) {
     dispatch_queue_main_t queue = dispatch_get_main_queue();
     if (dispatch_queue_get_label(DISPATCH_CURRENT_QUEUE_LABEL) == dispatch_queue_get_label(queue)) {
@@ -52,6 +61,11 @@ dispatch_queue_t dispatch_get_background_queue(unsigned long flags) {
 
 void dispatch_async_background(dispatch_block_t block) {
     dispatch_async(dispatch_get_background_queue(0), block);
+}
+
+void dispatch_after_background(NSTimeInterval delayInSeconds, dispatch_block_t block) {
+    dispatch_time_t when = dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delayInSeconds * NSEC_PER_SEC));
+    dispatch_after(when, dispatch_get_background_queue(0), block);
 }
 
 #pragma mark - serial queue

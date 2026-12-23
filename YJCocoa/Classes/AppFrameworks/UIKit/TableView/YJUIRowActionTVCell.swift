@@ -29,16 +29,25 @@ open class YJUIRowActionTVCell: YJUITableViewCell {
         gesture.addTarget(self, action: #selector(YJUIRowActionTVCell.gestureTapAction))
         return gesture
     }()
+    lazy var tapGestureView = UIView(frame: CGRect())
     
     public override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
+        self.addSubview(self.tapGestureView)
         self.addGestureRecognizer(self.panGesture)
         self.contentView.isUserInteractionEnabled = true
         self.contentView.addGestureRecognizer(self.tapGesture)
+        self.tapGestureView.addGestureRecognizer(self.tapGesture)
     }
     
     required public init?(coder aDecoder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+    
+    open override func layoutSubviews() {
+        super.layoutSubviews()
+        self.tapGestureView.frame = self.bounds
+        self.sendSubviewToBack(self.tapGestureView)
     }
     
     @objc

@@ -24,7 +24,7 @@ extension UICollectionViewCell {
 @objcMembers
 open class YJUICollectionViewCell: UICollectionViewCell {
     
-    public private(set) var cellObject: YJUICollectionCellObject!
+    public var cellObject: YJUICollectionCellObject!
     public private(set) var collectionViewManager: YJUICollectionViewManager!
     
     override open func collectionViewManager(_ collectionViewManager: YJUICollectionViewManager, reloadWith cellObject: YJUICollectionCellObject) {

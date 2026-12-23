@@ -66,4 +66,21 @@ public extension String {
         return self.removingPercentEncoding ?? ""
     }
     
+    /// 添加文件路径
+    func appending(subpath: String) -> String {
+        let subpath = subpath.hasPrefix("/") ? subpath : "/\(subpath)"
+        let path = self.appending(subpath)
+        let directory = (path as NSString).deletingLastPathComponent
+        let fileManager = FileManager.default
+        if !fileManager.fileExists(atPath: directory) {
+            do {
+                YJLog.logBlock(YJLogLevel.debug, "创建文件夹\(directory)")
+                try fileManager.createDirectory(at: URL(fileURLWithPath: directory), withIntermediateDirectories: true)
+            } catch {
+                YJLog.logBlock(YJLogLevel.error, "创建文件夹失败\(directory) \(error)")
+            }
+        }
+        return path
+    }
+    
 }

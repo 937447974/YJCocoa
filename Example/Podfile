@@ -1,0 +1,15 @@
+
+# Uncomment this line to define a global platform for your project
+platform :ios, ‘13.0’
+# Uncomment this line if you're using Swift
+# use_frameworks!
+
+target 'YJCocoa_Example' do
+  pod 'YJCocoa', :path => '../'
+
+  target 'YJCocoa_Tests' do
+    inherit! :search_paths
+
+    
+  end
+end

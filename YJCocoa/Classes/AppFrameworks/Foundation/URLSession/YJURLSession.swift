@@ -11,9 +11,6 @@
 
 import UIKit
 
-public typealias YJURLSessionTaskSuccess = (_ respModel: Any) -> Void
-public typealias YJURLSessionTaskFailure = (_ error: Error) -> Void
-
 /// URLSession 单例
 public let YJURLSessionS = YJURLSession()
 
@@ -64,9 +61,9 @@ open class YJURLSessionTask: NSObject {
     /// YJURLRequest
     public var request: YJURLRequest!
     /// 成功回调
-    public private(set) var success: YJURLSessionTaskSuccess!
+    public private(set) var success: DataClosure!
     /// 失败回调
-    public private(set) var failure: YJURLSessionTaskFailure!
+    public private(set) var failure: ErrorClosure!
     private var handler = [Handler]()
     
     open class func task(with request: YJURLRequest) -> Self {
@@ -114,7 +111,7 @@ open class YJURLSessionTask: NSObject {
         return self
     }
     
-    open func completionHandler(mainQueue: Bool = false, success: YJURLSessionTaskSuccess? = nil, failure: YJURLSessionTaskFailure? = nil) -> YJURLSessionTask {
+    open func completionHandler(mainQueue: Bool = false, success: DataClosure? = nil, failure: ErrorClosure? = nil) -> YJURLSessionTask {
         self.handler.append(Handler(source: self.request.source, mainQueue: mainQueue, success: success, failure: failure))
         return self
     }
@@ -138,15 +135,6 @@ open class YJURLSessionTask: NSObject {
     }
     
     open func responseModel(with data: Any) -> Any {
-        guard let respModel = self.request.respModel else {
-            return data
-        }
-        if let json = data as? String {
-            return YJJSONModel.transformToModel(respModel, fromJSON: json)
-        }
-        if let dictionary = data as? [String: Any] {
-            return YJJSONModel.transformToModel(respModel, fromDict: dictionary)
-        }
         return data
     }
     
@@ -156,9 +144,9 @@ extension YJURLSessionTask {
     fileprivate class Handler: NSObject {
         weak var source: AnyObject?
         var mainQueue: Bool = false
-        var success: YJURLSessionTaskSuccess?
-        var failure: YJURLSessionTaskFailure?
-        public init(source: AnyObject?, mainQueue: Bool, success: YJURLSessionTaskSuccess?, failure: YJURLSessionTaskFailure?) {
+        var success: DataClosure?
+        var failure: ErrorClosure?
+        public init(source: AnyObject?, mainQueue: Bool, success: DataClosure?, failure: ErrorClosure?) {
             super.init()
             self.source = source
             self.mainQueue = mainQueue

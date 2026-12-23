@@ -46,7 +46,7 @@ open class YJURLRouter: NSObject {
     public typealias OpenHandler = (_ url: String, _ options: [String: Any], _ handler: CompletionHandler?) -> Void
     
     /// 路由器初始化启动加载
-    public var loadRouter: YJDispatchWork?
+    public var loadRouter: DefaultClosure?
     /// 跳转的超时时间
     public var timeOut: CFAbsoluteTime = 3
     
@@ -76,7 +76,7 @@ open class YJURLRouter: NSObject {
     private func registerRouter(register: YJRouterRegister) {
         YJLogVerbose("[YJURLRouter] 注册:\(register.url)")
         let topic = self.topic(with: register.url)
-        YJSchedulerS.subscribe(topic: topic, subscriber: self, queue: .main) { [unowned self] (data: Any?, handler: YJSPublishHandler?) in
+        YJSchedulerS.subscribe(topic: topic, subscriber: self, mainQueue: true) { [unowned self] (data: Any?, handler: YJSPublishHandler?) in
             self.openTime = 0
             let options: [String: Any] = data as! [String: Any]
             self.openRouter(register: register, options: options, completion: handler)
@@ -130,15 +130,14 @@ extension YJURLRouter {
      *  - parameter openHandler: 打开路由
      */
     public func interceptUnregistered(canOpen: @escaping UnregisteredCanOpen, openHandler: @escaping OpenHandler) {
-        YJSchedulerS.intercept(interceptor: self, canHandler: { [unowned self] (topic: String) -> Bool in
+        YJSchedulerS.intercept(interceptor: self, canHandler: { (topic: String) -> Bool in
             return canOpen(self.url(with: topic))
-        }) { [unowned self] (topic: String, data: Any?, publishHandler: YJSPublishHandler?) in
+        }, completion: { [unowned self] (topic: String, data: Any?, publishHandler: YJSPublishHandler?) in
             self.openTime = 0
-            let url = self.url(with: topic)
-            YJLogVerbose("[YJURLRouter] 拦截:\(url)")
+            YJLogVerbose("[YJURLRouter] 拦截:\(topic)")
             let options: [String: Any] = data as? [String: Any] ?? [:]
-            openHandler(url, options, publishHandler);
-        }
+            openHandler(self.url(with: topic), options, publishHandler);
+        })
     }
     
 }
@@ -196,7 +195,7 @@ extension YJURLRouter {
     }
     
     func url(with topic: String) -> String {
-        return topic[4..<topic.count]
+        return topic.hasPrefix("url:") ? topic[4..<topic.count] : topic
     }
     
     func urlPrefix(with url: String) -> String {

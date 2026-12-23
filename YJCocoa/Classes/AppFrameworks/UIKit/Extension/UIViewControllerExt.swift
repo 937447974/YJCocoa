@@ -51,10 +51,13 @@ extension UIViewController {
             self.dismiss(animated: flag, completion: nil)
             return
         }
-        if (nc.viewControllers.count == 1) {
+        let index = nc.viewControllers.firstIndex(of: self) ?? 0
+        if index == 0 {
             self.dismiss(animated: flag, completion: nil)
-        } else {
+        } else if index == nc.viewControllers.count - 1  {
             nc.popViewController(animated: flag)
+        } else {
+            nc.popToViewController(nc.viewControllers[index-1], animated: flag)
         }
     }
     

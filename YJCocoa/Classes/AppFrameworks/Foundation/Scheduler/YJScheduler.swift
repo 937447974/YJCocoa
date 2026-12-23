@@ -28,9 +28,6 @@ public let YJSchedulerS = YJScheduler()
 open class YJScheduler: NSObject {
     
     public static let share = YJSchedulerS
-
-    /// 调度器初始化启动加载
-    public var loadScheduler: YJDispatchWork?
     
     private lazy var workQueue: YJDispatchQueue = {
         let queue = DispatchQueue(label: "com.yjcocoa.scheduler.work")
@@ -47,18 +44,11 @@ open class YJScheduler: NSObject {
     
     private var isInitSub = false
     private var subDict = Dictionary<String, Array<YJSchedulerSubscribe>>()
-    private var intArray = [YJSchedulerIntercept]()
+    private var interceptArray = [YJSchedulerIntercept]()
+    public var timeBreaker: CFAbsoluteTime = 0
+    private var breakerTopics = YJSafetyDictionary()
+    public var breakerTopicData = YJSafetyDictionary()
     
-}
-
-extension YJScheduler {
-    /// 调度队列
-    public enum Queue: Int {
-        /// 子队列
-        case `default`
-        /// 主队列
-        case main
-    }
 }
 
 // MARK: subscribe
@@ -68,21 +58,19 @@ public extension YJScheduler {
      * 订阅
      * - Parameter topic:      主题
      * - Parameter subscriber: 订阅者，自动释放（传入nil代表永不释放）
-     * - Parameter queue:      回调执行的队列, 默认子线程
+     * - Parameter mainQueue:  回调执行的队列, 默认子线程
      * - Parameter handler:    接受发布方传输的数据
      */
-    func subscribe(topic: String, subscriber: AnyObject? = nil, queue: YJScheduler.Queue = .default,  handler: @escaping YJSSubscribeHandler) {
+    func subscribe(topic: String, subscriber: AnyObject? = nil, mainQueue: Bool = false, handler: @escaping YJSSubscribeHandler) {
         YJLogVerbose("[YJScheduler] \(String(describing: subscriber)) 订阅 \(topic)")
-        let target = YJSchedulerSubscribe(topic: topic, subscriber: subscriber ?? self, queue: queue, completionHandler: handler)
+        let target = YJSchedulerSubscribe(topic: topic, subscriber: subscriber ?? self, mainQueue: mainQueue, completionHandler: handler)
         self.workQueue.async { [unowned self] in
-            guard let newSubscriber = target.subscriber else { return }
+            guard target.subscriber != nil else { return }
             let subArray = self.subDict[topic] ?? []
             var newArray = [target]
             for item in subArray {
-                if let oldSubscriber = item.subscriber {
-                    if !oldSubscriber.isEqual(newSubscriber) || self.isEqual(newSubscriber) {
-                        newArray.append(item)
-                    }
+                if item.subscriber != nil {
+                    newArray.append(item)
                 } else {
                     YJLogVerbose("[YJScheduler] 自动取消订阅: \(item.topic)")
                 }
@@ -133,7 +121,7 @@ public extension YJScheduler {
     func intercept(interceptor: AnyObject?, canHandler: @escaping YJSInterceptCanHandler, completion handler: @escaping YJSInterceptHandler) {
         let item = YJSchedulerIntercept(interceptor: interceptor ?? self, canHandler: canHandler, completionHandler: handler)
         self.workQueue.async { [unowned self] in
-            self.intArray.append(item)
+            self.interceptArray.append(item)
         }
     }
 }
@@ -150,19 +138,23 @@ public extension YJScheduler {
      */
     @discardableResult
     func canPublish(topic: String) -> Bool {
-        self.initLoadScheduler()
-        for item in self.intArray {
-            if item.interceptor != nil && item.canHandler(topic) {
-                return true
+        var result = false
+        self.workQueue.sync { [unowned self] in
+            for item in self.interceptArray {
+                if item.interceptor != nil && item.canHandler(topic) {
+                    result = true
+                    return
+                }
+            }
+            let array = self.subDict[topic] ?? []
+            for item in array {
+                if item.subscriber != nil {
+                    result = true
+                    return
+                }
             }
         }
-        let array = self.subDict[topic] ?? []
-        for item in array {
-            if item.subscriber != nil {
-                return true
-            }
-        }
-        return false
+        return result
     }
     
     /**
@@ -174,10 +166,9 @@ public extension YJScheduler {
      *  @param handler 接受方处理数据后的回调
      */
     func publish(topic: String, data: Any? = nil, serial: Bool = false, completion handler: YJSPublishHandler? = nil) {
-        self.initLoadScheduler()
         YJLogVerbose("[YJScheduler] 发布\(topic), data:\(data ?? "nil")")
         self.workQueue.async { [unowned self] in
-            for item in self.intArray {
+            for item in self.interceptArray {
                 if item.interceptor != nil && item.canHandler(topic) {
                     item.completionHandler(topic, data, handler)
                     return
@@ -186,11 +177,11 @@ public extension YJScheduler {
             let subArray = self.subDict[topic] ?? []
             for item in subArray {
                 guard let subscriber = item.subscriber else { continue }
-                let block: YJDispatchWork = {
+                let block: DefaultClosure = {
                     if item.subscriber == nil { return }
                     item.completionHandler(data, handler)
                 }
-                if item.queue == .main {
+                if item.mainQueue {
                     dispatch_async_main(block)
                 } else {
                     let queue = serial ? self.serialQueue : self.concurrentQueue
@@ -201,11 +192,33 @@ public extension YJScheduler {
         }
     }
     
-    private func initLoadScheduler() {
-        if self.isInitSub { return }
-        self.isInitSub = true
-        self.workQueue.sync {
-            self.loadScheduler?()
+    /**
+     *  @abstract 限流发布信息
+     *
+     *  @param topic 主题
+     */
+    func publishBreaker(topic: String, data: Any? = nil) {
+        let topicNS = topic as NSString
+        if let count = breakerTopics.object(forKey: topicNS) as? Int {
+            if let data = data {
+                self.breakerTopicData.setObject(data, forKey: topicNS)
+            }
+            self.breakerTopics.setObject(count + 1, forKey: topicNS)
+            DispatchQueue.afterDefault(delayInSeconds: 1) {
+                let current = CFAbsoluteTimeGetCurrent()
+                if current - self.timeBreaker < 1 { return }
+                self.timeBreaker = current
+                for key in self.breakerTopics.allKeys {
+                    if let value = self.breakerTopics.object(forKey: key) as? Int, value != 1 {
+                        self.publish(topic: key as! String, data: self.breakerTopicData.object(forKey: key))
+                        self.breakerTopicData.removeObject(forKey: key)
+                    }
+                }
+                self.breakerTopics.removeAllObjects()
+            }
+        } else {
+            self.breakerTopics.setObject(1, forKey: topicNS)
+            self.publish(topic: topic, data: data)
         }
     }
     
@@ -217,13 +230,13 @@ public extension YJScheduler {
 private class YJSchedulerSubscribe : NSObject {
     let topic: String
     weak var subscriber: AnyObject?
-    let queue: YJScheduler.Queue
+    let mainQueue: Bool
     let completionHandler: YJSSubscribeHandler
     
-    init(topic: String, subscriber: AnyObject, queue: YJScheduler.Queue, completionHandler: @escaping YJSSubscribeHandler) {
+    init(topic: String, subscriber: AnyObject, mainQueue: Bool, completionHandler: @escaping YJSSubscribeHandler) {
         self.topic = topic
         self.subscriber = subscriber
-        self.queue = queue
+        self.mainQueue = mainQueue
         self.completionHandler = completionHandler
     }
     

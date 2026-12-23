@@ -39,7 +39,7 @@ extension UITableViewHeaderFooterView {
 
 open class YJUITableViewHeaderFooterView: UITableViewHeaderFooterView {
     
-    public private(set) var cellObject: YJUITableCellObject!
+    public var cellObject: YJUITableCellObject!
     public private(set) var tableViewManager: YJUITableViewManager!
     
     open override var reuseIdentifier: String? {

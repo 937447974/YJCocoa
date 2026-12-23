@@ -32,15 +32,10 @@ open class YJUITableViewManager: NSObject {
     }
     
     /// 是否缓存cell
-    public var isCacheCell = true
-    /// 是否缓存高，默认缓存
-    public var isCacheHeight = true
-    
-    weak public private(set) var tableView: UITableView!
-    
+    public var isCacheCell = false
+    public private(set) weak var tableView: UITableView!
     private var identifierSet = Set<String>()
-    private var cacheHeightDict = Dictionary<String, CGFloat>()
-    
+
     public init(tableView: UITableView) {
         super.init()
         self.dataSourceCellFirst = Array()
@@ -66,33 +61,26 @@ extension YJUITableViewManager: UITableViewDataSource {
     }
     
     public func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        guard indexPath.section < self.dataSourceCell.count && indexPath.row < self.dataSourceCell[indexPath.section].count else {
+        guard let co = self.dataSourceCell.object(at: indexPath.section)?.object(at: indexPath.row) else {
             YJLogWarn("error:数组越界; selector:\(#function)")
-            return YJUITableViewCell.init(style: .default, reuseIdentifier: "YJUITableViewCell")
+            return UITableViewCell(style: .default, reuseIdentifier: "UITableViewCell")
         }
-        let co = self.dataSourceCell[indexPath.section][indexPath.row]
         co.indexPath = indexPath
-        return self.dequeueReusableCell(withCellObject: co)
-    }
-    
-    private func dequeueReusableCell(withCellObject cellObject: YJUITableCellObject) -> UITableViewCell {
-        let identifier = cellObject.reuseIdentifier
-        if !self.identifierSet.contains(identifier) {
-            self.identifierSet.insert(identifier)
-            self.tableView.register(cellObject.cellClass, forCellReuseIdentifier: identifier)
+        if !self.identifierSet.contains(co.reuseIdentifier) {
+            self.identifierSet.insert(co.reuseIdentifier)
+            self.tableView.register(co.cellClass, forCellReuseIdentifier: co.reuseIdentifier)
         }
-        let cell = self.isCacheCell ? self.tableView.dequeueReusableCell(withIdentifier: identifier, for: cellObject.indexPath) : self.tableView.dequeueReusableCell(withIdentifier: identifier)!
-        cell.tableViewManager(self, reloadWith: cellObject)
+        let cell = self.isCacheCell ? self.tableView.dequeueReusableCell(withIdentifier: co.reuseIdentifier, for: co.indexPath) : self.tableView.dequeueReusableCell(withIdentifier: co.reuseIdentifier)!
+        cell.tableViewManager(self, reloadWith: co)
         return cell
     }
     
     private func dequeueReusableHeaderFooterView(withCellObject cellObject: YJUITableCellObject)  -> UITableViewHeaderFooterView? {
-        let identifier = cellObject.reuseIdentifier
-        if !self.identifierSet.contains(identifier) {
-            self.identifierSet.insert(identifier)
-            self.tableView.register(cellObject.cellClass, forHeaderFooterViewReuseIdentifier: identifier)
+        if !self.identifierSet.contains(cellObject.reuseIdentifier) {
+            self.identifierSet.insert(cellObject.reuseIdentifier)
+            self.tableView.register(cellObject.cellClass, forHeaderFooterViewReuseIdentifier: cellObject.reuseIdentifier)
         }
-        let view = self.tableView.dequeueReusableHeaderFooterView(withIdentifier: identifier)
+        let view = self.tableView.dequeueReusableHeaderFooterView(withIdentifier: cellObject.reuseIdentifier)
         view?.tableViewManager(self, reloadWith: cellObject)
         return view
     }
@@ -151,16 +139,16 @@ extension YJUITableViewManager: UITableViewDelegate {
     }
     
     private func tableView(_ tableView: UITableView, heightFor cellObject: YJUITableCellObject) -> CGFloat {
-        if self.isCacheHeight, let height = cellObject.height {
+        if let height = cellObject.height {
             return height
         }
-        cellObject.height = tableView.rowHeight
+        var height = tableView.rowHeight
         if let cellType = cellObject.cellClass as? UITableViewCell.Type {
-            cellObject.height = cellType.tableViewManager(self, heightWith: cellObject)
+            height = cellType.tableViewManager(self, heightWith: cellObject)
         } else if let headerType = cellObject.cellClass as? UITableViewHeaderFooterView.Type {
-            cellObject.height = headerType.tableViewManager(self, heightWith: cellObject)
+            height = headerType.tableViewManager(self, heightWith: cellObject)
         }
-        return cellObject.height! >= 0 ? cellObject.height! : UITableView.automaticDimension
+        return height >= 0 ? height : UITableView.automaticDimension
     }
     
 }

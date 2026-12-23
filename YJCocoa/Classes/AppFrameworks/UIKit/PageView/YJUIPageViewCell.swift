@@ -18,7 +18,7 @@ open class YJUIPageViewCell: UIViewController {
     /// 点击cell的回调
     public typealias DidAppearClosure = (_ index: Int) -> Void
     
-    public private(set) var cellObject: YJUIPageViewCellObject!
+    public var cellObject: YJUIPageViewCellObject!
     public private(set) var pageViewManager: YJUIPageViewManager!
     var cellDidAppear: DidAppearClosure!
     

@@ -11,6 +11,7 @@
 
 import UIKit
 
+@objc
 public extension UITextField {
     
     /// 设置标题

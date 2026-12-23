@@ -57,7 +57,7 @@ public class YJURL: NSObject {
             let keyValue = item.components(separatedBy: "=")
             let key = keyValue[0]
             let value = keyValue.count == 2 ? keyValue[1] : ""
-            result[key] = decode ? value.decode() : ""
+            result[key] = decode ? value.decode() : value
         }
         return result
     }

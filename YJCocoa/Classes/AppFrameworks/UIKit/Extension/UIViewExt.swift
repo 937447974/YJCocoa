@@ -145,4 +145,10 @@ public extension UIView {
         self.layer.shadowOpacity = opacity
     }
     
+    /// 显示区域自适应
+    func sizeToCeilFit() {
+        self.sizeToFit()
+        self.frameSize = self.frameSize.ceil()
+    }
+    
 }

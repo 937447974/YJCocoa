@@ -11,13 +11,14 @@
 
 import UIKit
 
-public typealias YJDispatchWork = () -> Void
+fileprivate let mainQueueKey = DispatchSpecificKey<String>()
+fileprivate let defaultQueueKey = DispatchSpecificKey<String>()
 
 public extension DispatchQueue {
     
     // MARK: main queue
     /// main queue 同步执行
-    class func syncMain(_ work: @escaping YJDispatchWork) {
+    class func syncMain(_ work: @escaping DefaultClosure) {
         if pthread_main_np() == 0 {
             DispatchQueue.main.sync(execute: work)
         } else {
@@ -25,40 +26,66 @@ public extension DispatchQueue {
         }
     }
     
+    /// main queue 执行，在主线程立即执行，否则异步执
+    class func safeMain(_ work: @escaping DefaultClosure) {
+        self.safe(queue: DispatchQueue.main, key: mainQueueKey, value: "mainQueueKey", work: work)
+    }
+    
     /// main queue 异步执行
-    class func asyncMain(_ work: @escaping YJDispatchWork) {
+    class func asyncMain(_ work: @escaping DefaultClosure) {
         DispatchQueue.main.async(execute: work)
     }
     
     /// main queue 延时执行
-    class func afterMain(delayInSeconds: TimeInterval, execute work: @escaping YJDispatchWork) {
+    class func afterMain(delayInSeconds: TimeInterval, execute work: @escaping DefaultClosure) {
         DispatchQueue.main.asyncAfter(deadline: .now() + delayInSeconds, execute: work)
     }
     
     // MARK: default queue
+    /// default queue 执行，在子线程立即执行，否则异步执
+    class func safeDefault(_ work: @escaping DefaultClosure) {
+        self.safe(queue: DispatchQueue.global(qos: .default), key: defaultQueueKey, value: "defaultQueueKey", work: work)
+    }
+    
     /// default queue 异步执行
-    class func asyncDefault(_ work: @escaping YJDispatchWork) {
+    class func asyncDefault(_ work: @escaping DefaultClosure) {
         DispatchQueue.global(qos: .default).async(execute: work)
     }
     
     /// default queue 延时执行
-    class func afterDefault(delayInSeconds: TimeInterval, execute work: @escaping YJDispatchWork) {
+    class func afterDefault(delayInSeconds: TimeInterval, execute work: @escaping DefaultClosure) {
         DispatchQueue.global(qos: .default).asyncAfter(deadline: .now() + delayInSeconds, execute: work)
     }
     
     /// background queue 异步执行
-    class func asyncBackground(_ work: @escaping YJDispatchWork) {
+    class func asyncBackground(_ work: @escaping DefaultClosure) {
         DispatchQueue.global(qos: .background).async(execute: work)
     }
     
     /// serial queue 异步执行
-    class func asyncSerial(_ work: @escaping YJDispatchWork) {
+    class func asyncSerial(_ work: @escaping DefaultClosure) {
         YJDispatchQueue.serial.async(work)
     }
     
     /// concurrent queue 异步执行
-    class func asyncConcurrent(_ work: @escaping YJDispatchWork) {
+    class func asyncConcurrent(_ work: @escaping DefaultClosure) {
         YJDispatchQueue.concurrent.async(work)
+    }
+}
+
+fileprivate extension DispatchQueue {
+    class func safe(queue: DispatchQueue, key: DispatchSpecificKey<String>, value: String, work: @escaping DefaultClosure) {
+        if (DispatchQueue.getSpecific(key: key) == nil) {
+            queue.async(execute:{ [unowned queue] in
+                if queue.getSpecific(key: key) == nil {
+                    queue.setSpecific(key: key, value: value)
+                    YJLogDebug("队列 setSpecific \(value)")
+                }
+                work()
+            })
+        } else {
+            work()
+        }
     }
 }
 
@@ -94,16 +121,16 @@ open class YJDispatchQueue: NSObject {
     }
     
     /// 同步执行
-    public func sync(_ work: @escaping YJDispatchWork) {
+    public func sync(_ work: @escaping DefaultClosure) {
         self.execute(async: false, work: work)
     }
     
     /// 异步执行
-    public func async(_ work: @escaping YJDispatchWork) {
+    public func async(_ work: @escaping DefaultClosure) {
         self.execute(async: true, work: work)
     }
     
-    private func execute(async: Bool, work: @escaping YJDispatchWork) {
+    private func execute(async: Bool, work: @escaping DefaultClosure) {
         let semaphoreWork = {[weak self] in
             self?.semaphore.wait()
             work();

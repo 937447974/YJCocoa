@@ -11,13 +11,6 @@
 
 import UIKit
 
-public extension Optional where Wrapped == Array<Any> {
-    /// 判断数组是否为空
-    var isEmpty: Bool {
-        get { return self?.isEmpty ?? true }
-    }
-}
-
 public extension Array where Element: Any {
     
     /// 数据提取
@@ -29,7 +22,7 @@ public extension Array where Element: Any {
     
     /// 按照key分组
     /// - parameter keySelector: 获取字典的key
-    func groupBy<K>(_ keySelector: (Element) -> K) -> [K: [Element]] where K: Any {
+    func groupBy<K>(keySelector: (Element) -> K) -> [K: [Element]] where K: Any {
         var result = [K: [Element]]()
         for item in self {
             let k = keySelector(item)
@@ -42,7 +35,7 @@ public extension Array where Element: Any {
     
     /// 转换为数组
     /// - parameter transform: 转换器
-    func map<T>(_ transform: (Element) throws -> T?) rethrows -> [T] {
+    func map<T>(transform: (Element) throws -> T?) rethrows -> [T] {
         let mapArray: [T?] = try self.map(transform)
         let filterArray: [T?] = mapArray.filter {  $0 != nil }
         return filterArray.map{$0!}
@@ -51,7 +44,7 @@ public extension Array where Element: Any {
     /// 转换为字典
     /// - parameter keyTransform: key转换器
     /// - parameter valueTransform: value转换器
-    func map<K, V>(_ keyTransform: (Element) throws -> K?, valueTransform: (Element) throws -> V? = {$0 as? V}) rethrows -> [K:V] {
+    func map<K, V>(keyTransform: (Element) throws -> K?, valueTransform: (Element) throws -> V? = {$0 as? V}) rethrows -> [K:V] {
         var result = [K:V]()
         for item in self {
             if let key = try keyTransform(item) {

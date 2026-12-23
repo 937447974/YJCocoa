@@ -14,6 +14,8 @@
 NS_ASSUME_NONNULL_BEGIN
 
 #pragma mark - main queue
+/** main queue 执行，在主线程立即执行，否则异步执行 **/
+DISPATCH_EXPORT void dispatch_safe_main(dispatch_block_t block);
 /** main queue 同步执行 **/
 DISPATCH_EXPORT void dispatch_sync_main(dispatch_block_t block);
 /** main queue 异步执行 **/
@@ -34,6 +36,9 @@ DISPATCH_EXPORT void dispatch_after_default(NSTimeInterval delayInSeconds, dispa
 DISPATCH_EXPORT dispatch_queue_t dispatch_get_background_queue(unsigned long flags);
 /** background queue 异步执行（I/O） **/
 DISPATCH_EXPORT void dispatch_async_background(dispatch_block_t block);
+/** background queue 延时执行（I/O） **/
+DISPATCH_EXPORT void dispatch_after_background(NSTimeInterval delayInSeconds, dispatch_block_t block);
+
 
 #pragma mark - serial queue
 /** serial queue 同步执行*/

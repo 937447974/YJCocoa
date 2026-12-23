@@ -37,7 +37,7 @@ import UIKit
 
 open class YJUITableViewCell: UITableViewCell {
     
-    public private(set) var cellObject: YJUITableCellObject!
+    public var cellObject: YJUITableCellObject!
     public private(set) var tableViewManager: YJUITableViewManager!
     
     public override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {

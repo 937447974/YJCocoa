@@ -26,6 +26,11 @@ open class YJUIBarButtonItem: NSObject {
         }
     }
     
+    public convenience init(target: Any?, action: Selector) {
+        self.init()
+        self.button.addTarget(target, action: action, for: UIControl.Event.touchUpInside)
+    }
+    
     /// 设置标题相关
     /// - parameter title: 标题
     /// - parameter font: 字体大小，默认14
@@ -43,7 +48,12 @@ open class YJUIBarButtonItem: NSObject {
         if self.button.frameWidth < 36 {
             self.button.frameWidth = 36
         }
-        return UIBarButtonItem(customView: self.button)
+        let item = UIBarButtonItem(customView: self.button)
+        // iOS 26 起系统会绘制玻璃共享底，隐藏以保持旧版按钮样式
+        if #available(iOS 26.0, *) {
+            item.hidesSharedBackground = true
+        }
+        return item
     }
     
     /// 构建返回按钮UIBarButtonItem
