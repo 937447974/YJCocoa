@@ -20,7 +20,7 @@ Pod::Spec.new do |s|
     s.homepage = 'https://github.com/阳君/YJCocoa'
     s.license  = { :type => 'MIT', :file => 'LICENSE' }
     s.author   = { '阳君' => '937447974@qq.com' }
-    s.source   = { :git => 'https://github.com/阳君/YJCocoa.git', :tag => s.version.to_s }
+    s.source   = { :git => 'https://github.com/937447974/YJCocoa.git', :tag => s.version.to_s }
 
     # ――― Platform
     s.platform     = :ios, '13.0'
