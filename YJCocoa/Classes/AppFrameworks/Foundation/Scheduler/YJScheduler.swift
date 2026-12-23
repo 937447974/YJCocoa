@@ -182,7 +182,7 @@ public extension YJScheduler {
                     item.completionHandler(data, handler)
                 }
                 if item.mainQueue {
-                    dispatch_async_main(block)
+                    DispatchQueue.asyncMain(block)
                 } else {
                     let queue = serial ? self.serialQueue : self.concurrentQueue
                     queue.async(block)

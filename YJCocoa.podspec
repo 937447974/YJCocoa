@@ -27,6 +27,7 @@ Pod::Spec.new do |s|
     s.swift_versions = ['5.0']
 
     # ——— File patterns
-    s.source_files = ['Cocoa/**/*','YJCocoa/Classes/**/*']
+    s.source_files = ['YJCocoa/Cocoa/**/*','YJCocoa/Classes/**/*']
+    s.exclude_files = 'YJCocoa/Cocoa/SPMHeaders/**/*'
     
 end

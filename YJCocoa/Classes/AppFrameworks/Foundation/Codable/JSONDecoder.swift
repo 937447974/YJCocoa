@@ -11,7 +11,14 @@
 //===----------------------------------------------------------------------===//
 // JSON Decoder
 //===----------------------------------------------------------------------===//
+
+import Foundation
+
 open class YJJSONDecoder: JSONDecoder {
+    public override init() {
+        super.init()
+    }
+    
     fileprivate struct __Options {
         let keyDecodingStrategy: KeyDecodingStrategy
         let userInfo: [CodingUserInfoKey: Any]

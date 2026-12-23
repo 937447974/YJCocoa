@@ -10,6 +10,7 @@
 //
 
 import Foundation
+import UIKit
 
 /// 获取强引用单例
 public func YJStrongSingleton<Object: AnyObject>(_ aClass: Object.Type, _ identifier: String? = nil) -> Object {

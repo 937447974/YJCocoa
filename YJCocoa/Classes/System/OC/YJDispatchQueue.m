@@ -11,7 +11,11 @@
 
 #import "YJDispatchQueue.h"
 #import "YJSystemMacro.h"
+#if SWIFT_PACKAGE
+@import YJCocoaSwift;
+#else
 #import <YJCocoa/YJCocoa-Swift.h>
+#endif
 
 #pragma mark - main queue
 void dispatch_safe_main(dispatch_block_t block) {

@@ -1,0 +1,1 @@
+../AppFrameworks/UIKit/TableView/Manager/YJUITableViewDataSourceManager.h

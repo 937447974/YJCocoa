@@ -1,0 +1,1 @@
+../AppFrameworks/Foundation/Singleton/Core/YJNSSingletonMCenter.h

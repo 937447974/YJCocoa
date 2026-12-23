@@ -1,0 +1,1 @@
+../AppFrameworks/UIKit/CollectionView/Cell/YJCUICollectionReusableView.h

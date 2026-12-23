@@ -1,0 +1,1 @@
+../AppFrameworks/UIKit/CollectionView/Manager/YJCUICollectionViewDelegateManager.h

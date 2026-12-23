@@ -10,6 +10,7 @@
 //
 //===----------------------------------------------------------------------===//
 
+import Foundation
 
 internal struct JSONParser {
     var reader: DocumentReader

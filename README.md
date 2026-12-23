@@ -13,11 +13,33 @@ To run the example project, clone the repo, and run `pod install` from the Examp
 
 ## Installation
 
+### CocoaPods
+
 YJCocoa is available through [CocoaPods](https://cocoapods.org). To install
 it, simply add the following line to your Podfile:
 
 ```ruby
 pod 'YJCocoa'
+```
+
+### Swift Package Manager
+
+Add YJCocoa as a package dependency in Xcode (`File > Add Package Dependencies...`) or in your `Package.swift`:
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/937447974/YJCocoa.git", from: "26.12.23")
+]
+```
+
+Both Swift and Objective-C import the single `YJCocoa` module:
+
+```swift
+import YJCocoa
+```
+
+```objc
+@import YJCocoa;
 ```
 
 ## Author

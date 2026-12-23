@@ -1,0 +1,1 @@
+../AppFrameworks/Foundation/Safety/NSObject+YJSafety.h

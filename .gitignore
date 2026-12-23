@@ -18,3 +18,7 @@ fastlane/report.xml
 fastlane/README.md
 Carthage/
 Developer/YJCocoa/build/
+
+# Swift Package Manager
+.build/
+.swiftpm/

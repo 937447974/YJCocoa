@@ -99,7 +99,7 @@ open class YJURLRouter: NSObject {
         node.routerCanOpen(with: options) { (can) in
             guard can else { return }
             node?.routerOpen()
-            dispatch_async_main {
+            DispatchQueue.asyncMain {
                 node?.routerReloadData(with: options, completion: handler)
             }
         }

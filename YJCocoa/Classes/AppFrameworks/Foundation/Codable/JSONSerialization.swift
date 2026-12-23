@@ -10,6 +10,8 @@
 //
 //===----------------------------------------------------------------------===//
 
+import Foundation
+
 /* A class for converting JSON to Foundation/Swift objects and converting Foundation/Swift objects to JSON.
    
    An object that may be converted to JSON must have the following properties:
