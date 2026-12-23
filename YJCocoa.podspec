@@ -15,7 +15,7 @@
 
 Pod::Spec.new do |s|
     s.name     = 'YJCocoa'
-    s.version  = '7.13.0'
+    s.version  = '26.12.23'
     s.summary  = 'A short description of YJCocoa.'
     s.homepage = 'https://github.com/阳君/YJCocoa'
     s.license  = { :type => 'MIT', :file => 'LICENSE' }
