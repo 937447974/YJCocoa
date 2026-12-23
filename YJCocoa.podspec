@@ -23,7 +23,8 @@ Pod::Spec.new do |s|
     s.source   = { :git => 'https://github.com/937447974/YJCocoa.git', :tag => s.version.to_s }
 
     # ――― Platform
-    s.platform     = :ios, '13.0'
+    s.platform     = :ios, '15.0'
+    s.swift_versions = ['5.0']
 
     # ——— File patterns
     s.source_files = ['Cocoa/**/*','YJCocoa/Classes/**/*']
