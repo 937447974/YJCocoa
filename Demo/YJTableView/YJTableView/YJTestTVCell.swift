@@ -22,6 +22,7 @@ class YJTestTVCell: YJUITableViewCell {
     override func setSelected(_ selected: Bool, animated: Bool) {
         super.setSelected(selected, animated: animated)
         self.contentView.addSubview(self.label)
+        self.contentView.backgroundColor = UIColor.red
     }
     
     override func layoutSubviews() {

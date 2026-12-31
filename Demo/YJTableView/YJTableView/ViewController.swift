@@ -13,6 +13,10 @@ class ViewController: UIViewController {
     
     lazy var tableView: YJUITableView = {
         let tableView = YJUITableView.init(frame: self.view.bounds, style: .plain)
+        tableView.insetsContentViewsToSafeArea = false
+        tableView.contentInsetAdjustmentBehavior = .never
+        tableView.sectionHeaderHeight = 0
+        tableView.sectionHeaderTopPadding = 0
         tableView.delegate = tableView.manamger
         tableView.dataSource = tableView.manamger
         return tableView
@@ -21,10 +25,13 @@ class ViewController: UIViewController {
     
     override func viewDidLoad() {
         super.viewDidLoad()
-        self.edgesForExtendedLayout = UIRectEdge.init();
-//        self.automaticallyAdjustsScrollViewInsets = false;
         self.view.addSubview(self.tableView)
         self.testData()
+    }
+    
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        self.tableView.frame = self.view.bounds
     }
     
     func testData() {
